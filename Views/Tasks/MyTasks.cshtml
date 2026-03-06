@@ -1,0 +1,116 @@
+@model List<TaskItem>
+@{
+    ViewData["Title"] = "My Tasks";
+    var tasksJson = Model == null
+        ? "[]"
+        : System.Text.Json.JsonSerializer.Serialize(
+            Model.Select(t => new
+            {
+                t.Id,
+                t.Title,
+                t.Description,
+                DueDate = t.DueDate.ToString("yyyy-MM-dd"),
+                Status = t.Status == "Pending" ? "To Do" : t.Status == "Completed" ? "Done" : t.Status,
+                Priority = string.IsNullOrEmpty(t.Priority) ? "Medium" : t.Priority,
+                t.CreatedAt,
+                t.UpdatedAt
+            }));
+}
+
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="~/css/tasks.css" asp-append-version="true" />
+
+<div class="tasks-page">
+    <h2 class="mb-4">My Tasks</h2>
+
+    <div class="calendar-section mb-4">
+        <div id="calendar"></div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">
+            Tasks for
+            <span id="selectedDateText">@DateTime.Today.ToString("MMMM d, yyyy")</span>
+        </h5>
+        <button type="button" class="btn btn-primary" id="btnAddTask">Add Task</button>
+    </div>
+
+    <div id="remindersSection" class="reminders-section mb-3">
+        <div id="dueTodayReminder" class="reminder-card reminder-due-today" style="display:none;">
+            <strong>Due Today</strong>
+            <ul id="dueTodayList" class="mb-0"></ul>
+        </div>
+        <div id="pastDueReminder" class="reminder-card reminder-past-due" style="display:none;">
+            <strong>Past Due</strong>
+            <ul id="pastDueList" class="mb-0"></ul>
+        </div>
+    </div>
+
+    <div class="tasks-list-section">
+        <div id="tasksList" class="list-group"></div>
+        <div id="tasksEmpty" class="text-muted text-center py-4" style="display:none;">
+            No tasks for this day. Click "Add Task" to create one.
+        </div>
+    </div>
+</div>
+
+<div id="taskToast" class="task-toast" role="alert" aria-live="polite"></div>
+
+<div id="taskModalBackdrop" class="task-modal-backdrop" style="display:none;"></div>
+
+<div id="taskModal" class="task-modal" style="display:none;">
+    <div class="task-modal-content">
+        <h5 id="modalTitle">Add Task</h5>
+        <form id="taskForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" id="taskId" />
+
+            <div class="mb-3">
+                <label for="taskTitle" class="form-label">Title</label>
+                <input type="text" class="form-control" id="taskTitle" name="Title" required />
+            </div>
+
+            <div class="mb-3">
+                <label for="taskDescription" class="form-label">Description</label>
+                <textarea class="form-control" id="taskDescription" name="Description"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="taskDueDate" class="form-label">Due Date</label>
+                <input type="date" class="form-control" id="taskDueDate" name="DueDate" required />
+            </div>
+
+            <div class="mb-3">
+                <label for="taskPriority" class="form-label">Priority</label>
+                <select class="form-select" id="taskPriority" name="Priority">
+                    <option value="Low">Low</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">High</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="taskStatus" class="form-label">Status</label>
+                <select class="form-select" id="taskStatus" name="Status">
+                    <option value="To Do">To Do</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Done">Done</option>
+                </select>
+            </div>
+
+            <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="btn btn-secondary" id="btnCancelTask">Cancel</button>
+                <button type="submit" class="btn btn-success">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.initialTasks = @Html.Raw(tasksJson);
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+    <script src="~/js/mytasks.js" asp-append-version="true"></script>
+}
+

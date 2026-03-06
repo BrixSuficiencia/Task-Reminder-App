@@ -1,0 +1,181 @@
+/* My Tasks page */
+.tasks-page {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.calendar-section {
+    background: #fff;
+    border-radius: 8px;
+    padding: 1rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+#calendar {
+    max-width: 100%;
+    min-height: 400px;
+}
+
+/* FullCalendar: show dots/indicators for days with tasks */
+.fc-event {
+    cursor: default;
+    padding: 2px 6px;
+    font-size: 0.8rem;
+}
+
+.fc-daygrid-day-number {
+    font-size: 0.9rem;
+}
+
+/* Tasks list */
+.tasks-list-section {
+    background: #fff;
+    border-radius: 8px;
+    padding: 1rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    min-height: 200px;
+}
+
+.task-item {
+    transition: background-color 0.15s ease;
+}
+
+.task-item.task-completed .task-title {
+    text-decoration: line-through;
+    color: #6c757d;
+}
+
+.task-item.task-completed .task-desc {
+    text-decoration: line-through;
+}
+
+.task-desc {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+/* Reminders: Due Today & Past Due */
+.reminders-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.reminder-card {
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    border-left: 4px solid;
+}
+
+.reminder-due-today {
+    background: #fff3cd;
+    border-left-color: #ffc107;
+}
+
+.reminder-past-due {
+    background: #f8d7da;
+    border-left-color: #dc3545;
+}
+
+.reminder-card ul {
+    padding-left: 1.25rem;
+    margin-top: 0.35rem;
+}
+
+.reminder-card li {
+    margin-bottom: 0.2rem;
+}
+
+/* Priority badges */
+.priority-badge { font-size: 0.7rem; }
+.priority-Low { background: #6c757d; color: #fff; }
+.priority-Medium { background: #0d6efd; color: #fff; }
+.priority-High { background: #dc3545; color: #fff; }
+
+/* Modal backdrop - blurred background */
+.task-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 1040;
+    animation: fadeIn 0.2s ease;
+}
+
+.task-modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+    pointer-events: none;
+    animation: fadeIn 0.2s ease;
+}
+
+.task-modal .task-modal-content {
+    pointer-events: auto;
+    background: #fff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    animation: slideUp 0.25s ease;
+}
+
+body.modal-open {
+    overflow: hidden;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Toast notification */
+.task-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1100;
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+}
+
+.task-toast.task-toast-show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.task-toast-success {
+    background: #198754;
+    color: #fff;
+}
+
+.task-toast-error {
+    background: #dc3545;
+    color: #fff;
+}

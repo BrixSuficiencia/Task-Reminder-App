@@ -1,0 +1,106 @@
+@model List<TaskItem>
+@{
+    ViewData["Title"] = "All Tasks";
+    var statusFilter = ViewBag.StatusFilter as string ?? "All";
+    var priorityFilter = ViewBag.PriorityFilter as string ?? "All";
+    var sort = ViewBag.Sort as string ?? "dueDate_asc";
+    string NormalizeStatus(string s)
+    {
+        if (s == "Pending") return "To Do";
+        if (s == "Completed") return "Done";
+        return s ?? "To Do";
+    }
+}
+
+<link rel="stylesheet" href="~/css/tasks.css" asp-append-version="true" />
+
+<div class="tasks-page">
+    <h2 class="mb-4">All Tasks</h2>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" asp-action="AllTasks" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label for="status" class="form-label">Status</label>
+                    <select name="status" id="status" class="form-select">
+                        <option value="All">All</option>
+                        <option value="To Do">To Do</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Done">Done</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="priority" class="form-label">Priority</label>
+                    <select name="priority" id="priority" class="form-select">
+                        <option value="All">All</option>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="sort" class="form-label">Sort by due date</label>
+                    <select name="sort" id="sort" class="form-select">
+                        <option value="dueDate_asc">Earliest first</option>
+                        <option value="dueDate_desc">Latest first</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary">Apply</button>
+                    <a asp-action="AllTasks" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Due Date</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Updated</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var task in Model)
+                    {
+                        <tr class="@(NormalizeStatus(task.Status) == "Done" ? "table-secondary" : "")">
+                            <td>
+                                <strong>@task.Title</strong>
+                                @if (!string.IsNullOrWhiteSpace(task.Description))
+                                {
+                                    <br /><small class="text-muted">@(task.Description.Length > 60 ? task.Description.Substring(0, 60) + "…" : task.Description)</small>
+                                }
+                            </td>
+                            <td>@task.DueDate.ToString("yyyy-MM-dd")</td>
+                            <td><span class="badge priority-badge priority-@task.Priority">@task.Priority</span></td>
+                            <td>@NormalizeStatus(task.Status)</td>
+                            <td><small>@task.CreatedAt.ToString("yyyy-MM-dd")</small></td>
+                            <td><small>@task.UpdatedAt.ToString("yyyy-MM-dd")</small></td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">No tasks match your filters. <a asp-action="MyTasks">Create a task</a>.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('status').value = '@Html.Raw(statusFilter)';
+        document.getElementById('priority').value = '@Html.Raw(priorityFilter)';
+        document.getElementById('sort').value = '@Html.Raw(sort)';
+    </script>
+}
