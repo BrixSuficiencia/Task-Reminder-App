@@ -9,7 +9,7 @@
                 t.Id,
                 t.Title,
                 t.Description,
-                DueDate = t.DueDate.ToString("yyyy-MM-dd"),
+                DueDate = t.DueDate.ToString("yyyy-MM-ddTHH:mm"),
                 Status = t.Status == "Pending" ? "To Do" : t.Status == "Completed" ? "Done" : t.Status,
                 Priority = string.IsNullOrEmpty(t.Priority) ? "Medium" : t.Priority,
                 t.CreatedAt,
@@ -76,8 +76,8 @@
             </div>
 
             <div class="mb-3">
-                <label for="taskDueDate" class="form-label">Due Date</label>
-                <input type="date" class="form-control" id="taskDueDate" name="DueDate" required />
+                <label for="taskDueDate" class="form-label">Due Date & Time</label>
+                <input type="datetime-local" class="form-control" id="taskDueDate" name="DueDate" required />
             </div>
 
             <div class="mb-3">

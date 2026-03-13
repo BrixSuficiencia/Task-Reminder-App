@@ -78,11 +78,11 @@
                                     <br /><small class="text-muted">@(task.Description.Length > 60 ? task.Description.Substring(0, 60) + "…" : task.Description)</small>
                                 }
                             </td>
-                            <td>@task.DueDate.ToString("yyyy-MM-dd")</td>
+                            <td>@task.DueDate.ToString("yyyy-MM-dd hh:mm tt")</td>
                             <td><span class="badge priority-badge priority-@task.Priority">@task.Priority</span></td>
                             <td>@NormalizeStatus(task.Status)</td>
-                            <td><small>@task.CreatedAt.ToString("yyyy-MM-dd")</small></td>
-                            <td><small>@task.UpdatedAt.ToString("yyyy-MM-dd")</small></td>
+                            <td><small>@task.CreatedAt.ToString("yyyy-MM-dd hh:mm tt")</small></td>
+                            <td><small>@task.UpdatedAt.ToString("yyyy-MM-dd hh:mm tt")</small></td>
                         </tr>
                     }
                 }

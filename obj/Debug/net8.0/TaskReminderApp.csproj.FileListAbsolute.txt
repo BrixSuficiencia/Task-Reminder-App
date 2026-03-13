@@ -137,3 +137,4 @@ C:\Users\AJXB\Desktop\Applications\Codes\TaskReminderApp\obj\Debug\net8.0\refint
 C:\Users\AJXB\Desktop\Applications\Codes\TaskReminderApp\obj\Debug\net8.0\TaskReminderApp.pdb
 C:\Users\AJXB\Desktop\Applications\Codes\TaskReminderApp\obj\Debug\net8.0\TaskReminderApp.genruntimeconfig.cache
 C:\Users\AJXB\Desktop\Applications\Codes\TaskReminderApp\obj\Debug\net8.0\ref\TaskReminderApp.dll
+C:\Users\AJXB\Desktop\Applications\Codes\TaskReminderApp\obj\Debug\net8.0\TaskReminderApp.sourcelink.json

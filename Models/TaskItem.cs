@@ -9,7 +9,8 @@ public class TaskItem
 
     public string? Description { get; set; }
 
-    [Required(ErrorMessage = "Please select a due date")]
+    [Required(ErrorMessage = "Please select a due date and time")]
+    [DataType(DataType.DateTime)] // ensures date + time in forms
     public DateTime DueDate { get; set; }
 
     /// Low, Medium, High

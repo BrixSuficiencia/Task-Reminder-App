@@ -16,7 +16,9 @@
     function formatDateForInput(d) {
         var month = (d.getMonth() + 1).toString().padStart(2, '0');
         var day = d.getDate().toString().padStart(2, '0');
-        return d.getFullYear() + '-' + month + '-' + day;
+        var hours = d.getHours().toString().padStart(2, '0');
+        var mins = d.getMinutes().toString().padStart(2, '0');
+        return d.getFullYear() + '-' + month + '-' + day + 'T' + hours + ':' + mins;
     }
 
     function formatDateDisplay(d) {
@@ -28,11 +30,12 @@
     }
 
     function getTasksForDate(date) {
-        var dateStr = formatDateForInput(date);
-
-        return allTasks.filter(function (t) {
+        return allTasks.filter(t => {
             if (!t.DueDate) return false;
-            return t.DueDate.substring(0, 10) === dateStr;
+            var taskDate = new Date(t.DueDate);
+            return taskDate.getFullYear() === date.getFullYear() &&
+                taskDate.getMonth() === date.getMonth() &&
+                taskDate.getDate() === date.getDate();
         });
     }
 
@@ -42,18 +45,23 @@
     }
 
     function getDueTodayTasks() {
-        var todayStr = formatDateForInput(new Date());
-        return allTasks.filter(function (t) {
+        var now = new Date();
+        return allTasks.filter(t => {
             if (!t.DueDate || isTaskDone(t)) return false;
-            return t.DueDate.substring(0, 10) === todayStr;
+            var taskDate = new Date(t.DueDate);
+            // same calendar day AND task is still upcoming
+            return taskDate.getFullYear() === now.getFullYear() &&
+                taskDate.getMonth() === now.getMonth() &&
+                taskDate.getDate() === now.getDate() &&
+                taskDate >= now; // ensures future tasks today
         });
     }
 
     function getPastDueTasks() {
-        var todayStr = formatDateForInput(new Date());
-        return allTasks.filter(function (t) {
+        var now = new Date();
+        return allTasks.filter(t => {
             if (!t.DueDate || isTaskDone(t)) return false;
-            return t.DueDate.substring(0, 10) < todayStr;
+            return new Date(t.DueDate) < now; // all tasks in the past
         });
     }
 
@@ -193,7 +201,15 @@
             if (idEl) idEl.value = task.Id;
             if (titleInput) titleInput.value = task.Title || '';
             if (descInput) descInput.value = task.Description || '';
-            if (dateInput) dateInput.value = task.DueDate || formatDateForInput(selectedDate);
+            if (dateInput && task.DueDate) {
+                var d = new Date(task.DueDate);
+                var local = d.getFullYear() + '-' +
+                            String(d.getMonth()+1).padStart(2,'0') + '-' +
+                            String(d.getDate()).padStart(2,'0') + 'T' +
+                            String(d.getHours()).padStart(2,'0') + ':' +
+                            String(d.getMinutes()).padStart(2,'0');
+                dateInput.value = local;
+            }
             if (statusSelect) statusSelect.value = (task.Status === 'Pending' ? 'To Do' : task.Status === 'Completed' ? 'Done' : task.Status) || 'To Do';
             if (prioritySelect) prioritySelect.value = task.Priority || 'Medium';
         } else {
@@ -325,7 +341,7 @@
                     Id: parseInt(rawId, 10),
                     Title: (t.Title !== undefined ? t.Title : t.title) || '',
                     Description: (t.Description !== undefined ? t.Description : t.description) || '',
-                    DueDate: rawDue ? String(rawDue).substring(0, 10) : '',
+                    DueDate: rawDue ? String(rawDue) : '', // keep full datetime string
                     Status: (t.Status !== undefined ? t.Status : t.status) || 'To Do',
                     Priority: (t.Priority !== undefined ? t.Priority : t.priority) || 'Medium'
                 };
@@ -375,9 +391,7 @@
         // Normalise initial tasks (ensure DueDate is yyyy-MM-dd string, Status and Priority)
         allTasks = (allTasks || []).map(function (t) {
             var d = t.DueDate;
-            if (d && typeof d === 'string' && d.indexOf('T') !== -1) {
-                d = d.split('T')[0];
-            }
+            // no splitting: keep full ISO string
             var s = t.Status || '';
             if (s === 'Pending') s = 'To Do';
             if (s === 'Completed') s = 'Done';
@@ -385,7 +399,7 @@
                 Id: t.Id,
                 Title: t.Title,
                 Description: t.Description,
-                DueDate: d,
+                DueDate: d, // keep time!
                 Status: s,
                 Priority: t.Priority || 'Medium'
             };
